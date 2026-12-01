@@ -36,24 +36,48 @@ app.get('/api/live-question', async (req, res) => {
 });
 
 // Forwards an answer to the Airtable webhook
+
+// Forwards an answer to the Airtable webhook
 app.post('/api/answer', async (req, res) => {
     console.log('ANSWER SUBMISSION RECEIVED');
     console.log('Request body:', req.body);
-    console.log('Webhook status:', response.status);
-    console.log('Webhook response:', responseText);
+
     try {
-        const response = await fetch(WEBHOOK_URL, {
+        console.log('Sending data to Airtable webhook...');
+
+        const webhookResponse = await fetch(WEBHOOK_URL, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
             body: new URLSearchParams(req.body)
         });
-        if (!response.ok) return res.status(502).json({ error: 'Webhook failed' });
-        res.json({ ok: true });
+
+        const responseText = await webhookResponse.text();
+
+        console.log('Webhook status:', webhookResponse.status);
+        console.log('Webhook response:', responseText);
+
+        if (!webhookResponse.ok) {
+            return res.status(502).json({
+                error: 'Webhook failed',
+                status: webhookResponse.status
+            });
+        }
+
+        return res.status(200).json({
+            ok: true
+        });
+
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Server error' });
+        console.error('Webhook error:', error);
+
+        return res.status(500).json({
+            error: 'Server error'
+        });
     }
 });
+
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Running on port ${PORT}`));
