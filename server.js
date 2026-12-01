@@ -39,6 +39,8 @@ app.get('/api/live-question', async (req, res) => {
 app.post('/api/answer', async (req, res) => {
     console.log('ANSWER SUBMISSION RECEIVED');
     console.log('Request body:', req.body);
+    console.log('Webhook status:', response.status);
+    console.log('Webhook response:', responseText);
     try {
         const response = await fetch(WEBHOOK_URL, {
             method: 'POST',
