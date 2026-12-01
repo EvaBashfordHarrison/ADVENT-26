@@ -37,6 +37,8 @@ app.get('/api/live-question', async (req, res) => {
 
 // Forwards an answer to the Airtable webhook
 app.post('/api/answer', async (req, res) => {
+    console.log('ANSWER SUBMISSION RECEIVED');
+    console.log('Request body:', req.body);
     try {
         const response = await fetch(WEBHOOK_URL, {
             method: 'POST',
